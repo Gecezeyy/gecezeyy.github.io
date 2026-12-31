@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Giriş</title><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="background:#04070b;color:#e9dcc0;font:17px/1.5 Georgia,serif;padding:24px"><p>Oyun açılıyor. <a href="/" style="color:#f0d9a6">Açılmazsa buraya dokun</a></p>
+<script>
+// An app that writes # as %23 asks for a page that does not exist: find the invitation in the address and go on.
+{ let t = location.href; try { t = decodeURIComponent(t); } catch { } const m = /[^\w-]([\w-]{43}(?:\.[A-Za-z2-9]{6})?)(?![\w-])/.exec(t); location.replace('/' + (m ? '?d=' + m[1] : '')); }
+</script></body></html>

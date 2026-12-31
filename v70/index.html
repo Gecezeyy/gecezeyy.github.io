@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Giriş</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04070b">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;background:radial-gradient(90% 60% at 50% 100%,#3a1d0c 0,#0a1018 55%,#04070b);color:#e9dcc0;font:17px/1.5 Georgia,serif}
+form{width:min(340px,100%);display:grid;gap:14px}
+h1{margin:0 0 6px;font-size:30px;line-height:1.1;font-weight:400;color:#f0d9a6}
+input,button{font:inherit;height:50px;border-radius:3px;width:100%}
+input{padding:0 14px;background:#0a121d;color:#fff;border:1px solid #6d5a37}
+button{background:linear-gradient(#a9552a,#74351a);color:#ffe9c4;border:1px solid #d08a4a}
+button:disabled{opacity:.6}
+:focus-visible{outline:2px solid #ffb866;outline-offset:2px}
+.k{display:flex;align-items:center;gap:10px;min-height:32px}.k input{width:22px;height:22px;margin:0;accent-color:#a9552a}
+p{margin:0;min-height:52px}
+.u{position:absolute;opacity:0;pointer-events:none;height:1px;width:1px}
+</style>
+</head>
+<body>
+<form id="f">
+<h1>Giriş</h1>
+<input class="u" name="username" autocomplete="username" value="oyuncu" tabindex="-1" aria-hidden="true" readonly>
+<label for="p">Parola</label>
+<input id="p" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+<label class="k"><input id="g" type="checkbox"> Parolayı göster</label>
+<label class="k"><input id="h" type="checkbox" checked> Bu cihazda hatırla</label>
+<button id="b">Oyunu aç</button>
+<p id="m" role="status"></p>
+</form>
+<script>
+{
+const $ = i => document.getElementById(i), say = t => { $('m').textContent = t; };
+const file = fetch('oyun.bin', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; try { sessionStorage.setItem('surum77', (r.headers.get('last-modified') || r.headers.get('etag') || '').replace(/^W\//, '')); } catch { } return r.arrayBuffer(); }); file.catch(() => { });
+// The code of an invitation: after ? or #. Some apps drop or rewrite the part after #, so it is looked for in the whole address. A room code may follow after a dot.
+const find = t => { try { t = decodeURIComponent(t); } catch { } return (/(?:^|[^\w-])([\w-]{43})(?:\.([A-Za-z2-9]{6}))?(?![\w-])/.exec(t) || []).slice(1); };
+const kept = v => { try { return v === undefined ? localStorage.getItem('davet104') : v ? localStorage.setItem('davet104', v) : localStorage.removeItem('davet104'); } catch { return null; } };
+// The password on this device, only when "remember" is ticked. Case and spaces do not matter: "Elma  armut" = "elma-armut".
+const word = v => { try { return v === undefined ? localStorage.getItem('parola121') || '' : v ? localStorage.setItem('parola121', v) : localStorage.removeItem('parola121'); } catch { return ''; } };
+const plain = t => t.normalize('NFC').trim().toLowerCase().replace(/[\s-]+/g, '-');
+const locked = 60, start = 16 + locked * 2;
+const unseal = (key, d) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(0, 12) }, key, d.slice(12)), aes = d => crypto.subtle.importKey('raw', d, 'AES-GCM', false, ['decrypt']);
+let busy = false, open = false;
+const enter = async (code, room, old, pass) => {
+  if (busy || open) return; busy = true; let next = false; $('b').disabled = true; let step = 'file';
+  try {
+    if (!(self.crypto && crypto.subtle && self.DecompressionStream)) { say('Bu tarayıcı oyunu çözemiyor. iOS 16.4 veya daha yeni bir sürüm gerekir.'); return; }
+    say('Oyun indiriliyor'); const all = new Uint8Array(await file); say('Kilit açılıyor'); step = 'key'; let raw;
+    if (code) raw = await unseal(await aes(Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))), all.slice(16 + locked, start));
+    else {
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+      raw = await unseal(await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: all.slice(0, 16), iterations: 3000000 }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']), all.slice(16, 16 + locked));
+    }
+    const zip = await unseal(await aes(raw), all.slice(start)); step = 'open';
+    const html = await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    open = true;
+    if (code) { kept(code); const q = code + (room ? '.' + room : ''); try { history.replaceState(null, '', location.pathname + '?d=' + q + '#' + q); } catch { } }
+    else { if (!old) word($('h').checked ? pass : ''); if (find(location.search + ' ' + location.hash)[0]) try { history.replaceState(null, '', location.pathname); } catch { } }
+    document.open(); document.write(html); document.close();
+  } catch (x) { say(step === 'file' ? 'Oyun indirilemedi. Bağlantını kontrol edip sayfayı yenile.' : step === 'key' ? code ? (kept(''), next = true, 'Bu link artık geçerli değil. Parolayı yaz.') : old ? (word(''), 'Parola değişti. Yeni parolayı yaz.') : 'Parola yanlış. Tekrar dene.' : 'Oyun açılamadı. Sayfayı yenile.'); }
+  finally { busy = false; const b = $('b'); if (b) b.disabled = false; }
+  if (next && word()) enter('', '', true, word());
+};
+$('f').onsubmit = e => { e.preventDefault(); const [c, r] = find($('p').value.trim()); enter(c, r, false, plain($('p').value)); };
+$('g').onchange = () => { $('p').type = $('g').checked ? 'text' : 'password'; };
+const look = () => { const [c, r] = find(location.search + ' ' + location.hash); if (c) enter(c, r); else { const k = kept(); if (k) enter(k, '', true); else if (word()) enter('', '', true, word()); } };
+addEventListener('hashchange', () => { if (!open) look(); }); look();
+}
+</script>
+</body>
+</html>
