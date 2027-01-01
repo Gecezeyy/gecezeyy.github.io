@@ -29,7 +29,7 @@ const run = async () => {
     say('Oyun indiriliyor'); const r = await fetch('oyun.bin', { cache: 'no-cache' }); if (!r.ok) throw 0;
     try { sessionStorage.setItem('surum77', (r.headers.get('last-modified') || r.headers.get('etag') || '').replace(/^W\//, '')); localStorage.removeItem('parola121'); localStorage.removeItem('davet104'); } catch { }
     const all = new Uint8Array(await r.arrayBuffer()); say('Oyun açılıyor'); bad = 'Oyun açılamadı. Sayfayı yenile.';
-    const key = await crypto.subtle.importKey('raw', Uint8Array.from(atob('/F7LSFtCqOTK8XnwjmW6dFyVm9+xqk14Fan5LHvGOVI='), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']), at = 136;
+    const key = await crypto.subtle.importKey('raw', Uint8Array.from(atob('G21KYcT13qrkCof2cOowd48KDSneDjKW+xJ7Qs+0xrc='), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']), at = 136;
     const zip = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.slice(at, at + 12) }, key, all.slice(at + 12));
     const html = await new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
     // An invitation of the locked time is dropped from the address; the room code after it stays.
